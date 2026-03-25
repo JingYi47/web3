@@ -1,7 +1,8 @@
 import { Product } from "../models/productModel.js";
 import { uploadImage, deleteImage } from "../utils/cloudinary.js";
 import { slugify } from "../utils/helpers.js";
-
+import { getSimilarProducts } from "../services/recommendService.js";
+import { getAIRecommend } from "../services/aiService.js";
 // lấy ds sp
 export const listProducts = async (req, res) => {
   try {
@@ -661,5 +662,33 @@ export const updateColorStock = async (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
+  }
+};
+export const getRelatedProducts = async (req, res) => {
+  try {
+    const products = await getSimilarProducts(req.params.id);
+
+    res.json({ success: true, products });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+export const getTrendingProducts = async (req, res) => {
+  const products = await Product.find({ isActive: true })
+    .sort({ views: -1 })
+    .limit(8);
+
+  res.json({ success: true, products });
+};
+export const getAIProducts = async (req, res) => {
+  try {
+    const products = await getAIRecommend(req.user._id);
+
+    res.json({
+      success: true,
+      products,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };

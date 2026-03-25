@@ -77,6 +77,8 @@ const productSchema = new mongoose.Schema(
       enum: ["pending", "approved", "rejected", "archived"],
       default: "approved",
     },
+    views: { type: Number, default: 0 },
+    sold: { type: Number, default: 0 },
   },
   {
     timestamps: true,
